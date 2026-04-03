@@ -5,18 +5,28 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  CreateScheduleEntryBody,
+  ErrorResponse,
+  HealthStatus,
+  ScheduleEntry,
+  ScheduleSummary,
+  UpdateScheduleEntryBody,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -92,6 +102,502 @@ export function useHealthCheck<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getHealthCheckQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Returns all schedule entries ordered by scheduled_date, time_window
+ * @summary List all schedule entries
+ */
+export const getListScheduleEntriesUrl = () => {
+  return `/api/schedule-entries`;
+};
+
+export const listScheduleEntries = async (
+  options?: RequestInit,
+): Promise<ScheduleEntry[]> => {
+  return customFetch<ScheduleEntry[]>(getListScheduleEntriesUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListScheduleEntriesQueryKey = () => {
+  return [`/api/schedule-entries`] as const;
+};
+
+export const getListScheduleEntriesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listScheduleEntries>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listScheduleEntries>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListScheduleEntriesQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listScheduleEntries>>
+  > = ({ signal }) => listScheduleEntries({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listScheduleEntries>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListScheduleEntriesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listScheduleEntries>>
+>;
+export type ListScheduleEntriesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List all schedule entries
+ */
+
+export function useListScheduleEntries<
+  TData = Awaited<ReturnType<typeof listScheduleEntries>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listScheduleEntries>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListScheduleEntriesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a schedule entry
+ */
+export const getCreateScheduleEntryUrl = () => {
+  return `/api/schedule-entries`;
+};
+
+export const createScheduleEntry = async (
+  createScheduleEntryBody: CreateScheduleEntryBody,
+  options?: RequestInit,
+): Promise<ScheduleEntry> => {
+  return customFetch<ScheduleEntry>(getCreateScheduleEntryUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createScheduleEntryBody),
+  });
+};
+
+export const getCreateScheduleEntryMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createScheduleEntry>>,
+    TError,
+    { data: BodyType<CreateScheduleEntryBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createScheduleEntry>>,
+  TError,
+  { data: BodyType<CreateScheduleEntryBody> },
+  TContext
+> => {
+  const mutationKey = ["createScheduleEntry"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createScheduleEntry>>,
+    { data: BodyType<CreateScheduleEntryBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createScheduleEntry(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateScheduleEntryMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createScheduleEntry>>
+>;
+export type CreateScheduleEntryMutationBody = BodyType<CreateScheduleEntryBody>;
+export type CreateScheduleEntryMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Create a schedule entry
+ */
+export const useCreateScheduleEntry = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createScheduleEntry>>,
+    TError,
+    { data: BodyType<CreateScheduleEntryBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createScheduleEntry>>,
+  TError,
+  { data: BodyType<CreateScheduleEntryBody> },
+  TContext
+> => {
+  return useMutation(getCreateScheduleEntryMutationOptions(options));
+};
+
+/**
+ * @summary Get a single schedule entry
+ */
+export const getGetScheduleEntryUrl = (id: number) => {
+  return `/api/schedule-entries/${id}`;
+};
+
+export const getScheduleEntry = async (
+  id: number,
+  options?: RequestInit,
+): Promise<ScheduleEntry> => {
+  return customFetch<ScheduleEntry>(getGetScheduleEntryUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetScheduleEntryQueryKey = (id: number) => {
+  return [`/api/schedule-entries/${id}`] as const;
+};
+
+export const getGetScheduleEntryQueryOptions = <
+  TData = Awaited<ReturnType<typeof getScheduleEntry>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getScheduleEntry>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetScheduleEntryQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getScheduleEntry>>
+  > = ({ signal }) => getScheduleEntry(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getScheduleEntry>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetScheduleEntryQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getScheduleEntry>>
+>;
+export type GetScheduleEntryQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get a single schedule entry
+ */
+
+export function useGetScheduleEntry<
+  TData = Awaited<ReturnType<typeof getScheduleEntry>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getScheduleEntry>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetScheduleEntryQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Update a schedule entry
+ */
+export const getUpdateScheduleEntryUrl = (id: number) => {
+  return `/api/schedule-entries/${id}`;
+};
+
+export const updateScheduleEntry = async (
+  id: number,
+  updateScheduleEntryBody: UpdateScheduleEntryBody,
+  options?: RequestInit,
+): Promise<ScheduleEntry> => {
+  return customFetch<ScheduleEntry>(getUpdateScheduleEntryUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updateScheduleEntryBody),
+  });
+};
+
+export const getUpdateScheduleEntryMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateScheduleEntry>>,
+    TError,
+    { id: number; data: BodyType<UpdateScheduleEntryBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateScheduleEntry>>,
+  TError,
+  { id: number; data: BodyType<UpdateScheduleEntryBody> },
+  TContext
+> => {
+  const mutationKey = ["updateScheduleEntry"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateScheduleEntry>>,
+    { id: number; data: BodyType<UpdateScheduleEntryBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateScheduleEntry(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateScheduleEntryMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateScheduleEntry>>
+>;
+export type UpdateScheduleEntryMutationBody = BodyType<UpdateScheduleEntryBody>;
+export type UpdateScheduleEntryMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Update a schedule entry
+ */
+export const useUpdateScheduleEntry = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateScheduleEntry>>,
+    TError,
+    { id: number; data: BodyType<UpdateScheduleEntryBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateScheduleEntry>>,
+  TError,
+  { id: number; data: BodyType<UpdateScheduleEntryBody> },
+  TContext
+> => {
+  return useMutation(getUpdateScheduleEntryMutationOptions(options));
+};
+
+/**
+ * @summary Delete a schedule entry
+ */
+export const getDeleteScheduleEntryUrl = (id: number) => {
+  return `/api/schedule-entries/${id}`;
+};
+
+export const deleteScheduleEntry = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteScheduleEntryUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteScheduleEntryMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteScheduleEntry>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteScheduleEntry>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteScheduleEntry"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteScheduleEntry>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteScheduleEntry(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteScheduleEntryMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteScheduleEntry>>
+>;
+
+export type DeleteScheduleEntryMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Delete a schedule entry
+ */
+export const useDeleteScheduleEntry = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteScheduleEntry>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteScheduleEntry>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteScheduleEntryMutationOptions(options));
+};
+
+/**
+ * Returns counts by status and time window for a quick overview
+ * @summary Get schedule summary counts
+ */
+export const getGetScheduleSummaryUrl = () => {
+  return `/api/schedule-entries/summary`;
+};
+
+export const getScheduleSummary = async (
+  options?: RequestInit,
+): Promise<ScheduleSummary> => {
+  return customFetch<ScheduleSummary>(getGetScheduleSummaryUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetScheduleSummaryQueryKey = () => {
+  return [`/api/schedule-entries/summary`] as const;
+};
+
+export const getGetScheduleSummaryQueryOptions = <
+  TData = Awaited<ReturnType<typeof getScheduleSummary>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getScheduleSummary>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetScheduleSummaryQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getScheduleSummary>>
+  > = ({ signal }) => getScheduleSummary({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getScheduleSummary>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetScheduleSummaryQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getScheduleSummary>>
+>;
+export type GetScheduleSummaryQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get schedule summary counts
+ */
+
+export function useGetScheduleSummary<
+  TData = Awaited<ReturnType<typeof getScheduleSummary>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getScheduleSummary>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetScheduleSummaryQueryOptions(options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

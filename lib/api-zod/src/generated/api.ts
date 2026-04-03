@@ -14,3 +14,151 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Returns all schedule entries ordered by scheduled_date, time_window
+ * @summary List all schedule entries
+ */
+export const ListScheduleEntriesResponseItem = zod.object({
+  id: zod.number(),
+  jobId: zod.number().nullish(),
+  jobReference: zod.string().nullish(),
+  workerId: zod.string().nullish(),
+  scheduledDate: zod.string().describe("Date in YYYY-MM-DD format"),
+  timeWindow: zod.enum([
+    "morning",
+    "midday",
+    "afternoon",
+    "all_day",
+    "early_morning",
+    "late_afternoon",
+  ]),
+  scheduleStatus: zod.enum(["planned", "confirmed", "completed", "cancelled"]),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const ListScheduleEntriesResponse = zod.array(
+  ListScheduleEntriesResponseItem,
+);
+
+/**
+ * @summary Create a schedule entry
+ */
+export const CreateScheduleEntryBody = zod.object({
+  jobId: zod.number().nullish(),
+  jobReference: zod.string().nullish(),
+  workerId: zod.string().nullish(),
+  scheduledDate: zod.string().describe("Date in YYYY-MM-DD format"),
+  timeWindow: zod.enum([
+    "morning",
+    "midday",
+    "afternoon",
+    "all_day",
+    "early_morning",
+    "late_afternoon",
+  ]),
+  scheduleStatus: zod
+    .enum(["planned", "confirmed", "completed", "cancelled"])
+    .optional(),
+  notes: zod.string().nullish(),
+});
+
+/**
+ * @summary Get a single schedule entry
+ */
+export const GetScheduleEntryParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetScheduleEntryResponse = zod.object({
+  id: zod.number(),
+  jobId: zod.number().nullish(),
+  jobReference: zod.string().nullish(),
+  workerId: zod.string().nullish(),
+  scheduledDate: zod.string().describe("Date in YYYY-MM-DD format"),
+  timeWindow: zod.enum([
+    "morning",
+    "midday",
+    "afternoon",
+    "all_day",
+    "early_morning",
+    "late_afternoon",
+  ]),
+  scheduleStatus: zod.enum(["planned", "confirmed", "completed", "cancelled"]),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Update a schedule entry
+ */
+export const UpdateScheduleEntryParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateScheduleEntryBody = zod.object({
+  jobId: zod.number().nullish(),
+  jobReference: zod.string().nullish(),
+  workerId: zod.string().nullish(),
+  scheduledDate: zod.string().optional(),
+  timeWindow: zod
+    .enum([
+      "morning",
+      "midday",
+      "afternoon",
+      "all_day",
+      "early_morning",
+      "late_afternoon",
+    ])
+    .optional(),
+  scheduleStatus: zod
+    .enum(["planned", "confirmed", "completed", "cancelled"])
+    .optional(),
+  notes: zod.string().nullish(),
+});
+
+export const UpdateScheduleEntryResponse = zod.object({
+  id: zod.number(),
+  jobId: zod.number().nullish(),
+  jobReference: zod.string().nullish(),
+  workerId: zod.string().nullish(),
+  scheduledDate: zod.string().describe("Date in YYYY-MM-DD format"),
+  timeWindow: zod.enum([
+    "morning",
+    "midday",
+    "afternoon",
+    "all_day",
+    "early_morning",
+    "late_afternoon",
+  ]),
+  scheduleStatus: zod.enum(["planned", "confirmed", "completed", "cancelled"]),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Delete a schedule entry
+ */
+export const DeleteScheduleEntryParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * Returns counts by status and time window for a quick overview
+ * @summary Get schedule summary counts
+ */
+export const GetScheduleSummaryResponse = zod.object({
+  totalEntries: zod.number(),
+  byStatus: zod.object({
+    planned: zod.number(),
+    confirmed: zod.number(),
+    completed: zod.number(),
+    cancelled: zod.number(),
+  }),
+  byTimeWindow: zod.object({
+    morning: zod.number(),
+    midday: zod.number(),
+    afternoon: zod.number(),
+    all_day: zod.number(),
+  }),
+});

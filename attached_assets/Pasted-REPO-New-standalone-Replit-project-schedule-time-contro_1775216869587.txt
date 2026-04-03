@@ -1,0 +1,269 @@
+REPO: New standalone Replit project — schedule-time-control-layer-v1
+
+TASK: Build SCHEDULE_V1 — Time Control Layer as a standalone execution product
+
+CONTEXT:
+This is Pillar 5 of the operational system.
+
+Pillar 1 = Work (CAPTURE / CONTROL / SENSE)
+Pillar 2 = Communication (RESPOND)
+Pillar 3 = Internal Operations (ADMIN)
+Pillar 4 = Ownership (ALLOCATE)
+Pillar 5 = Time (SCHEDULE)
+
+This system must remain a pure time placement layer.
+
+It must NOT become:
+- a calendar app
+- a routing engine
+- a scheduling optimiser
+- a dispatch system
+- a job controller
+
+It must NOT mutate Job lifecycle state.
+
+----------------------------------------
+
+PRODUCT NAME:
+SCHEDULE_V1 — Time Control Layer
+
+PURPOSE:
+Make when work is meant to happen visible, deliberate, and controllable.
+
+CORE FUNCTION:
+- place work into time
+- show scheduled work clearly
+- allow manual adjustment of time placement
+
+UNIT OF CONTROL:
+Scheduled time entry (not job, not task, not message)
+
+----------------------------------------
+
+1. DATA MODEL
+
+Entity: schedule_entry
+
+Fields:
+- id (auto)
+- job_id (preferred) OR job_reference (temporary fallback)
+- worker_id (optional)
+- scheduled_date (required)
+- time_window (required)
+
+time_window enum values:
+CORE:
+- morning
+- midday
+- afternoon
+- all_day
+
+EXTENDED (optional support, not default UI):
+- early_morning
+- late_afternoon
+
+- schedule_status:
+  - planned
+  - confirmed
+  - completed
+  - cancelled
+
+- notes (optional)
+- created_at (timestamp)
+
+Storage:
+- persistent database
+
+----------------------------------------
+
+2. PRIMARY VIEWS
+
+A. Schedule Board (Primary)
+
+- grouped by date
+- within each date grouped by time_window
+- clean, readable, mobile-first
+
+Display:
+Date
+  → Morning
+  → Midday
+  → Afternoon
+  → All Day
+
+Only show extended windows if enabled or used.
+
+Each entry shows:
+- job reference
+- optional worker
+- status
+
+----------------------------------------
+
+B. Add Schedule Entry
+
+Fields:
+- job_reference (or job_id)
+- date picker
+- time_window selector (core only by default)
+- optional worker
+- notes
+
+Rules:
+- manual entry only
+- no suggestions
+- no auto-fill
+
+----------------------------------------
+
+C. Schedule Entry Detail
+
+- update time_window
+- change date
+- change worker (optional)
+- update status
+
+----------------------------------------
+
+3. FIRST USE EXPERIENCE
+
+Banner:
+
+Your Time Control Layer
+
+This is where work is placed into time.
+
+Before anything else:
+1. Schedule one piece of work
+2. Confirm one planned slot
+3. Mark one slot complete
+
+This is not optimisation — this is visibility.
+
+Checklist:
+- scheduled one job
+- confirmed one slot
+- completed one slot
+
+----------------------------------------
+
+4. COMPLETION BRIDGE
+
+HEADER:
+SCHEDULE — Completion Bridge
+
+PRIMARY:
+Now time is visible
+
+REFLECTION:
+You’ve seen when work is meant to happen.
+Not assumed. Not discussed. Visible.
+
+PATTERN:
+Some time is planned.
+Some time is overloaded.
+Some work has no place in time.
+
+OWNERSHIP:
+What happens next is not a system decision.
+
+It’s yours.
+
+CHOICE:
+You can leave time informal.
+
+Or make when work happens explicit.
+
+ACTIONS:
+Primary:
+Back to your work
+
+Secondary:
+Open schedule layer
+
+----------------------------------------
+
+5. EXECUTION BOUNDARY (CRITICAL)
+
+The system must NOT:
+
+- mutate job lifecycle state
+- change job.status
+- infer job progress
+- mark jobs complete
+- auto-reschedule
+- suggest times
+- optimise workload
+- reorder schedule automatically
+
+Scheduling a job does NOT:
+- start the job
+- complete the job
+- progress the job lifecycle
+
+----------------------------------------
+
+6. PROHIBITED FEATURES
+
+Do NOT add:
+
+- drag-and-drop calendar grids (if they introduce complexity)
+- route optimisation
+- travel time calculations
+- reminders or notifications
+- AI scheduling suggestions
+- integrations (Google Calendar, etc.)
+- dynamic prioritisation
+- automatic time assignment
+
+----------------------------------------
+
+7. VISUAL STYLE
+
+- dark mode
+- calm typography
+- minimal UI
+- mobile-first
+- generous spacing
+- no clutter
+
+----------------------------------------
+
+8. SAMPLE DATA
+
+Seed minimal:
+
+- one planned job (morning)
+- one confirmed job (midday)
+- one in_progress (if needed via status)
+- one completed schedule entry
+
+----------------------------------------
+
+9. VALIDATION
+
+Confirm:
+
+- schedule entries render correctly by date and time_window
+- no lifecycle mutation occurs
+- all actions are manual
+- no automation present
+- no TypeScript errors
+
+----------------------------------------
+
+OUTPUT REQUIRED
+
+1. live URL
+2. what is working
+3. any blocking issues
+4. repo/project location
+
+----------------------------------------
+
+FINAL RULE
+
+If there is uncertainty:
+→ default to simplicity
+
+This is a clarity layer, not an intelligence system.

@@ -8,3 +8,94 @@
 export interface HealthStatus {
   status: string;
 }
+
+export type TimeWindow = (typeof TimeWindow)[keyof typeof TimeWindow];
+
+export const TimeWindow = {
+  morning: "morning",
+  midday: "midday",
+  afternoon: "afternoon",
+  all_day: "all_day",
+  early_morning: "early_morning",
+  late_afternoon: "late_afternoon",
+} as const;
+
+export type ScheduleStatus =
+  (typeof ScheduleStatus)[keyof typeof ScheduleStatus];
+
+export const ScheduleStatus = {
+  planned: "planned",
+  confirmed: "confirmed",
+  completed: "completed",
+  cancelled: "cancelled",
+} as const;
+
+export interface ScheduleEntry {
+  id: number;
+  /** @nullable */
+  jobId?: number | null;
+  /** @nullable */
+  jobReference?: string | null;
+  /** @nullable */
+  workerId?: string | null;
+  /** Date in YYYY-MM-DD format */
+  scheduledDate: string;
+  timeWindow: TimeWindow;
+  scheduleStatus: ScheduleStatus;
+  /** @nullable */
+  notes?: string | null;
+  createdAt: string;
+}
+
+export interface CreateScheduleEntryBody {
+  /** @nullable */
+  jobId?: number | null;
+  /** @nullable */
+  jobReference?: string | null;
+  /** @nullable */
+  workerId?: string | null;
+  /** Date in YYYY-MM-DD format */
+  scheduledDate: string;
+  timeWindow: TimeWindow;
+  scheduleStatus?: ScheduleStatus;
+  /** @nullable */
+  notes?: string | null;
+}
+
+export interface UpdateScheduleEntryBody {
+  /** @nullable */
+  jobId?: number | null;
+  /** @nullable */
+  jobReference?: string | null;
+  /** @nullable */
+  workerId?: string | null;
+  scheduledDate?: string;
+  timeWindow?: TimeWindow;
+  scheduleStatus?: ScheduleStatus;
+  /** @nullable */
+  notes?: string | null;
+}
+
+export type ScheduleSummaryByStatus = {
+  planned: number;
+  confirmed: number;
+  completed: number;
+  cancelled: number;
+};
+
+export type ScheduleSummaryByTimeWindow = {
+  morning: number;
+  midday: number;
+  afternoon: number;
+  all_day: number;
+};
+
+export interface ScheduleSummary {
+  totalEntries: number;
+  byStatus: ScheduleSummaryByStatus;
+  byTimeWindow: ScheduleSummaryByTimeWindow;
+}
+
+export interface ErrorResponse {
+  error: string;
+}

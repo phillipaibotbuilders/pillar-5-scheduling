@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: schedule
+    description: Schedule entry operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,139 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /schedule-entries:
+    get:
+      operationId: listScheduleEntries
+      tags: [schedule]
+      summary: List all schedule entries
+      description: Returns all schedule entries ordered by scheduled_date, time_window
+      responses:
+        "200":
+          description: List of schedule entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ScheduleEntry"
+    post:
+      operationId: createScheduleEntry
+      tags: [schedule]
+      summary: Create a schedule entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateScheduleEntryBody"
+      responses:
+        "201":
+          description: Created schedule entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScheduleEntry"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /schedule-entries/{id}:
+    get:
+      operationId: getScheduleEntry
+      tags: [schedule]
+      summary: Get a single schedule entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Schedule entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScheduleEntry"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateScheduleEntry
+      tags: [schedule]
+      summary: Update a schedule entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateScheduleEntryBody"
+      responses:
+        "200":
+          description: Updated schedule entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScheduleEntry"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteScheduleEntry
+      tags: [schedule]
+      summary: Delete a schedule entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /schedule-entries/summary:
+    get:
+      operationId: getScheduleSummary
+      tags: [schedule]
+      summary: Get schedule summary counts
+      description: Returns counts by status and time window for a quick overview
+      responses:
+        "200":
+          description: Schedule summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScheduleSummary"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +169,140 @@ components:
       required:
         - status
 
+    TimeWindow:
+      type: string
+      enum:
+        - morning
+        - midday
+        - afternoon
+        - all_day
+        - early_morning
+        - late_afternoon
+
+    ScheduleStatus:
+      type: string
+      enum:
+        - planned
+        - confirmed
+        - completed
+        - cancelled
+
+    ScheduleEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        jobId:
+          type: ["integer", "null"]
+        jobReference:
+          type: ["string", "null"]
+        workerId:
+          type: ["string", "null"]
+        scheduledDate:
+          type: string
+          description: Date in YYYY-MM-DD format
+        timeWindow:
+          $ref: "#/components/schemas/TimeWindow"
+        scheduleStatus:
+          $ref: "#/components/schemas/ScheduleStatus"
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - scheduledDate
+        - timeWindow
+        - scheduleStatus
+        - createdAt
+
+    CreateScheduleEntryBody:
+      type: object
+      properties:
+        jobId:
+          type: ["integer", "null"]
+        jobReference:
+          type: ["string", "null"]
+        workerId:
+          type: ["string", "null"]
+        scheduledDate:
+          type: string
+          description: Date in YYYY-MM-DD format
+        timeWindow:
+          $ref: "#/components/schemas/TimeWindow"
+        scheduleStatus:
+          $ref: "#/components/schemas/ScheduleStatus"
+        notes:
+          type: ["string", "null"]
+      required:
+        - scheduledDate
+        - timeWindow
+
+    UpdateScheduleEntryBody:
+      type: object
+      properties:
+        jobId:
+          type: ["integer", "null"]
+        jobReference:
+          type: ["string", "null"]
+        workerId:
+          type: ["string", "null"]
+        scheduledDate:
+          type: string
+        timeWindow:
+          $ref: "#/components/schemas/TimeWindow"
+        scheduleStatus:
+          $ref: "#/components/schemas/ScheduleStatus"
+        notes:
+          type: ["string", "null"]
+
+    ScheduleSummary:
+      type: object
+      properties:
+        totalEntries:
+          type: integer
+        byStatus:
+          type: object
+          properties:
+            planned:
+              type: integer
+            confirmed:
+              type: integer
+            completed:
+              type: integer
+            cancelled:
+              type: integer
+          required:
+            - planned
+            - confirmed
+            - completed
+            - cancelled
+        byTimeWindow:
+          type: object
+          properties:
+            morning:
+              type: integer
+            midday:
+              type: integer
+            afternoon:
+              type: integer
+            all_day:
+              type: integer
+          required:
+            - morning
+            - midday
+            - afternoon
+            - all_day
+      required:
+        - totalEntries
+        - byStatus
+        - byTimeWindow
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
