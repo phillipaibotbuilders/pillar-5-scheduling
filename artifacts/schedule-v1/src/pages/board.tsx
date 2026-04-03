@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { OnboardingBanner } from "@/components/onboarding-banner";
 import { CompletionBridge } from "@/components/completion-bridge";
 import { ScheduleSummaryStrip } from "@/components/schedule-summary-strip";
+import { ConnectionFooter } from "@/components/connection-footer";
 import { Badge } from "@/components/ui/badge";
 
 export default function Board() {
@@ -118,6 +119,8 @@ export default function Board() {
           ))}
         </div>
       )}
+
+      <ConnectionFooter />
     </div>
   );
 }
