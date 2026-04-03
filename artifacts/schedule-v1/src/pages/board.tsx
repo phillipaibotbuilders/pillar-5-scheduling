@@ -33,8 +33,12 @@ export default function Board() {
     <div className="min-h-[100dvh] max-w-4xl mx-auto px-4 py-12 md:py-20">
       <header className="mb-12 flex items-center justify-between">
         <div>
-          <h1 className="text-3xl md:text-4xl font-serif tracking-tight text-foreground mb-2">Schedule Layer</h1>
-          <p className="text-muted-foreground">Time control and placement.</p>
+          <h1 className="text-3xl md:text-4xl font-serif tracking-tight text-foreground mb-2">Time Control</h1>
+          <div className="space-y-0.5">
+            <p className="text-sm text-muted-foreground">This is where work is placed into time.</p>
+            <p className="text-sm text-muted-foreground">It does not assign or control the work.</p>
+            <p className="text-sm text-muted-foreground">It makes time visible.</p>
+          </div>
         </div>
         <Link href="/new" className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2 gap-2">
           <Plus className="w-4 h-4" />

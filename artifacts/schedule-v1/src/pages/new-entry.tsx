@@ -106,7 +106,7 @@ export default function NewEntry() {
           className="text-muted-foreground hover:text-foreground -ml-3 mb-4"
         >
           <ArrowLeft className="w-4 h-4 mr-2" />
-          Back to board
+          Back to Time Control
         </Button>
         <h1 className="text-3xl font-serif tracking-tight text-foreground">Place Work</h1>
       </div>
@@ -203,7 +203,7 @@ export default function NewEntry() {
                 <FormItem>
                   <FormLabel className="text-foreground/80">Worker (Optional)</FormLabel>
                   <FormControl>
-                    <Input placeholder="Assign to..." className="bg-background" {...field} />
+                    <Input placeholder="e.g. Alex T." className="bg-background" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

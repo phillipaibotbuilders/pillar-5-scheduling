@@ -188,7 +188,7 @@ export default function EntryDetail() {
             className="text-muted-foreground hover:text-foreground -ml-3 mb-4"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to board
+            Back to Time Control
           </Button>
           <h1 className="text-3xl font-serif tracking-tight text-foreground">
             {entry.jobReference || `Job #${entry.jobId}`}
@@ -322,7 +322,7 @@ export default function EntryDetail() {
                 <FormItem>
                   <FormLabel className="text-foreground/80">Worker</FormLabel>
                   <FormControl>
-                    <Input placeholder="Assign to..." className="bg-background" {...field} />
+                    <Input placeholder="e.g. Alex T." className="bg-background" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

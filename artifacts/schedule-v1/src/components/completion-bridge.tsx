@@ -27,7 +27,7 @@ export function CompletionBridge() {
             Back to your work
           </Button>
           <Button onClick={dismissBridge} variant="outline" className="border-primary/30 hover:bg-primary/10">
-            Open schedule layer
+            Open Time Control
           </Button>
         </div>
       </CardContent>
